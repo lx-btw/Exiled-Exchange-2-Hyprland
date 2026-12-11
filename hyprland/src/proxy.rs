@@ -36,6 +36,7 @@ const PROXY_HOSTS: &[&str] = &[
     "es.pathofexile.com",
     "br.pathofexile.com",
     "fr.pathofexile.com",
+    "th.pathofexile.com",
     "poe.ninja",
     "www.poeprices.info",
     "api.exiledexchange2.dev",
@@ -44,17 +45,9 @@ const PROXY_HOSTS: &[&str] = &[
 /// True for any host this relay will actually reach out to. Split out from
 /// the inline `PROXY_HOSTS.contains` check so test builds can allow the
 /// loopback address a fake upstream test server binds to, without that
-/// address ever being reachable in a production build (`cfg(test)` compiles
-/// the extra arm out entirely).
+/// address ever being reachable in a production build.
 fn host_allowed(host: &str) -> bool {
-    if PROXY_HOSTS.contains(&host) {
-        return true;
-    }
-    #[cfg(test)]
-    if host.starts_with("127.0.0.1:") {
-        return true;
-    }
-    false
+    PROXY_HOSTS.contains(&host) || (cfg!(test) && host.starts_with("127.0.0.1:"))
 }
 
 /// The scheme to use for a given (already-allowlisted) host. Always

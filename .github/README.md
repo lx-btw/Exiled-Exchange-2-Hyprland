@@ -71,7 +71,7 @@ sudo pacman -U ee2-hyprland-*.pkg.tar.zst
 ```
 
 The PKGBUILD builds from the checkout's working tree (no `source=()` array): it runs
-the renderer build (`npm ci`, `npm run make-index-files`, `npm run build`) and then
+the renderer build (`npm ci`, `npm run build`) and then
 `cargo build --release --locked`. Build dependencies: `nodejs`, `npm`, `rust`.
 
 Runtime dependencies: `gtk4`, `gtk4-layer-shell`, `webkitgtk-6.0`.
@@ -146,7 +146,7 @@ Fork rules and orientation: [`AGENTS.md`](../AGENTS.md); CI, releases, upstream
 updates and bug triage: [`hyprland/MAINTENANCE.md`](../hyprland/MAINTENANCE.md).
 
 ```sh
-cd renderer && npm ci && npm run make-index-files && npm run build   # embedded at compile time
+cd renderer && npm ci && npm run build   # embedded at compile time
 cd ../hyprland
 cargo build --release
 cargo clippy --all-targets -- -D warnings

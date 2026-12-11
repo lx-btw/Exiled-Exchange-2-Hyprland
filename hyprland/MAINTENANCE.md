@@ -88,7 +88,7 @@ Review as above and resolve conflicts only in fork files. This check must be emp
 git diff master hyprland --stat -- main renderer ipc dataParser docs
 ```
 
-Rebuild the renderer (`npm ci`, `npm run make-index-files`, `npm run build` in
+Rebuild the renderer (`npm ci`, `npm run build` in
 `renderer/`), then run `cargo build --release --locked`,
 `cargo clippy --all-targets -- -D warnings`, `cargo fmt --check` and `cargo test`
 in `hyprland/`. Build/install the package and smoke-test as above. Push `master`
@@ -130,8 +130,6 @@ and the client log is under
 - Clipboard data-control reconnects do not recover GTK's primary connection after
   a compositor restart; restart the app. A clipboard receiver that never reads
   can still block the writer thread despite the caller's three-second timeout.
-- Only a bare Ctrl, Shift or Alt can be represented by `showModsKey`; unsupported
-  game bindings retain the previous value and log a warning.
 - Key injection while the pointer is over an interactive widget can reach the
   overlay. Stash-search uses a fixed 50 ms delay before injection.
 - Portrait viewport placement and native-Wayland `@last` replies have not been

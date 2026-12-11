@@ -93,7 +93,7 @@ fn main() -> gtk4::glib::ExitCode {
             // device exists, that exclusion would silently miss it and
             // the matcher would read back our own injected keys — a
             // self-triggering feedback loop (e.g. a hotkey bound to
-            // `Ctrl+Alt+C` re-firing itself). Keep `Overlay::new()` (or
+            // `Ctrl+C` re-firing itself). Keep `Overlay::new()` (or
             // anything else that constructs a `VirtualKeyboard`) strictly
             // before this line.
             let modifiers = input::hotkeys::ModifierState::new();

@@ -10,7 +10,7 @@
 //! `set_interactive`).
 //!
 //! Owns the whole price-check flow end to end (`run_copy_item`): find the
-//! game window, inject `Ctrl+Alt+C`, read the clipboard back, broadcast
+//! game window, inject `Ctrl+C`, read the clipboard back, broadcast
 //! `item-text` to the renderer, optionally switch the overlay interactive.
 //! Also stash-search / paste-in-chat (`run_stash_search`,
 //! `run_paste_in_chat`), the layer surface's visibility (`push_surface`:
@@ -30,7 +30,7 @@ use tokio::sync::{broadcast, mpsc, oneshot, watch, Mutex as TokioMutex};
 use crate::area_tracker;
 use crate::clipboard::{self, ClipboardEvent};
 use crate::compositor;
-use crate::config::{ConfigStore, GameConfig};
+use crate::config::ConfigStore;
 use crate::file_writer::FileWriter;
 use crate::game_log::GameLogWatcher;
 use crate::input::hotkeys::Bindings;
@@ -360,7 +360,6 @@ struct CopyItemState {
 
 pub struct Overlay {
     config_store: ConfigStore,
-    game_config: GameConfig,
     copy_item: Arc<TokioMutex<CopyItemState>>,
     bindings: Vec<Binding>,
     hotkey_bindings: Bindings,
@@ -490,7 +489,6 @@ impl Overlay {
 
         let overlay = Self {
             config_store: ConfigStore::new(),
-            game_config: GameConfig::new(),
             copy_item: Arc::new(TokioMutex::new(CopyItemState {
                 keyboard,
                 clipboard_rx,
@@ -868,13 +866,9 @@ impl Overlay {
     /// upstream's uiohook-based one) shouldn't itself produce duplicate
     /// fires, as cheap insurance either way.
     async fn run_copy_item(overlay: &Arc<TokioMutex<Overlay>>, target: &str, focus_overlay: bool) {
-        let (copy_item, mods_key, restore_enabled) = {
+        let (copy_item, restore_enabled) = {
             let guard = overlay.lock().await;
-            (
-                guard.copy_item.clone(),
-                guard.game_config.show_mods_key(),
-                guard.restore_clipboard_enabled,
-            )
+            (guard.copy_item.clone(), guard.restore_clipboard_enabled)
         };
         let mut state = copy_item.lock().await;
 
@@ -920,7 +914,7 @@ impl Overlay {
         };
 
         clipboard::drain_stale(&mut state.clipboard_rx);
-        if let Err(err) = state.keyboard.copy_item(mods_key).await {
+        if let Err(err) = state.keyboard.copy_item().await {
             ee_log!("copy-item: injection failed: {err}");
             state.check_in_flight = false;
             return;
@@ -1256,12 +1250,6 @@ impl Overlay {
                     hotkey_list.len()
                 );
                 *self.hotkey_bindings.lock().unwrap() = hotkey_list;
-
-                let game_config_path = payload
-                    .get("gameConfig")
-                    .and_then(Value::as_str)
-                    .unwrap_or("");
-                self.game_config.read(game_config_path).await;
 
                 self.stash_scroll_enabled = payload
                     .get("stashScroll")
