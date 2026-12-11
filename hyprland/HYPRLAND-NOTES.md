@@ -55,7 +55,7 @@ PoE2 (Wayland or Xwayland client)
      ├─ /dev/input/event* mice (read only) ────►│  area_tracker.rs (hover, stashScroll)
      │                                          │
      │                                          │  input/inject.rs
-     │  /dev/uinput ◄───────────────────────────┤    Ctrl+Alt+C, chat text, …
+     │  /dev/uinput ◄───────────────────────────┤    Ctrl+C, chat text, …
      │       │                                  │
      │       └─► PoE2 receives it as a real      │
      │           keypress, copies item text      │
@@ -141,7 +141,7 @@ globally" failure mode above:
   different route.
 - **Whatever isn't the matched hotkey's own trigger-key edge is re-emitted
   immediately** through a second `uinput` mirror device (`grab.rs::Mirror`,
-  deliberately separate from `inject.rs`'s device — mixing the `Ctrl+Alt+C`
+  deliberately separate from `inject.rs`'s device — mixing the `Ctrl+C`
   injector's sequences with live passthrough typing on one device would race the
   two). Modifiers always pass through, on every device, unconditionally — only a
   matched hotkey's own base key (press, repeat, release) is ever consumed. The
@@ -186,11 +186,8 @@ never accidentally interpreted through the wrong layout — a class of bug that
 otherwise depends on which layout the user happened to be in when they last touched
 a physical keyboard.
 
-The copy combo is `Ctrl+<showModsKey>+C`, not `Ctrl+C` — `showModsKey` is PoE2's
-own `show_advanced_item_descriptions` bind (`Alt` by default), without which item
-text comes back without stat ranges (upstream `main/src/shortcuts/Shortcuts.ts:293`).
-It is read from `poe2_production_Config.ini` like upstream's `GameConfig.ts`; only a
-bare Ctrl/Shift/Alt binding is representable (see `config.rs`). Every injected
+The copy combo is `Ctrl+C`, matching upstream v0.16.5: the game no longer
+requires its advanced-description modifier to copy item text. Every injected
 sequence (copy-item, stash-search, paste-in-chat, stashScroll's arrow taps) uses a
 30 ms stagger between key events, the value the prior prototype tuned against real
 PoE2 — PoE2 drops the modifier below ~20 ms, which the KDE fork measured

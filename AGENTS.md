@@ -82,8 +82,7 @@ hide/show); the window's transparent-background `CssProvider` must stay.
 - `overlay/window.rs` — GTK4 + gtk4-layer-shell surface (layer, input region,
   keyboard mode, monitor, visibility); `overlay/webview.rs` — WebKit6 WebView
   (Electron UA substring, focus/hover bridges, `window.open`, acceleration off).
-- `config.rs` — upstream `config.json` (`ConfigStore.ts`) and
-  `poe2_production_Config.ini` `showModsKey` (`GameConfig.ts`).
+- `config.rs` — upstream `config.json` (`ConfigStore.ts`).
 - `game_log.rs` — inotify `Client.txt` tail → `game-log` (`GameLogWatcher.ts`).
 - `file_writer.rs` — `write-data` sink (`FileWriter.ts`).
 - `logger.rs` — `ee_log!`: stderr + in-memory history + `log-entry` (`RemoteLogger.ts`).
@@ -98,7 +97,6 @@ hide/show); the window's transparent-background `CssProvider` must stay.
 # so build it before cargo (and after every upstream sync)
 cd renderer
 npm ci
-npm run make-index-files   # must run before build — generates data-driven assets
 npm run build              # vue-tsc --noEmit && vite build → renderer/dist
 
 # fork

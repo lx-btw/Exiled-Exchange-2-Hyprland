@@ -86,8 +86,6 @@ _repo_root="$startdir/../.."
 prepare() {
   cd "$_repo_root/renderer"
   npm ci
-  # AGENTS.md: "must run before build — generates data-driven assets".
-  npm run make-index-files
 }
 
 build() {
