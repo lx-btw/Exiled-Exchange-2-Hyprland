@@ -49,12 +49,12 @@ Download the `ee2-hyprland-appimage` artifact from a successful
 [hyprland-ci run](https://github.com/lx-btw/Exiled-Exchange-2-Hyprland/actions/workflows/hyprland-ci.yml)
 and extract the ZIP. Artifacts are retained for seven days. Fork releases tagged
 `hyprland-v<version>` also include the AppImage and its `.sha256` file.
-For version 0.1.0, run from the directory containing both files:
+For version 0.1.1, run from the directory containing both files:
 
 ```sh
-sha256sum -c ee2-hyprland-0.1.0-x86_64.AppImage.sha256
-chmod +x ee2-hyprland-0.1.0-x86_64.AppImage
-./ee2-hyprland-0.1.0-x86_64.AppImage
+sha256sum -c ee2-hyprland-0.1.1-x86_64.AppImage.sha256
+chmod +x ee2-hyprland-0.1.1-x86_64.AppImage
+./ee2-hyprland-0.1.1-x86_64.AppImage
 ```
 
 GTK, WebKitGTK, software Mesa and the Xwayland clipboard helper are bundled.

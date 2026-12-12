@@ -1,6 +1,6 @@
 [package]
 name = "exiled-exchange-2-hyprland"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
 description = "Hyprland-native platform layer for Exiled Exchange 2"
 license = "MIT"
@@ -54,6 +54,8 @@ rustix = { version = "1", features = ["event", "fs"] }
 
 # tray icon (replaces AppTray.ts)
 ksni = "0.3"
+# Decode the embedded tray artwork without external gdk-pixbuf loaders.
+png = "0.18"
 
 # renderer/dist embedded into the binary at build time. `mime-guess` gets us
 # per-file Content-Type without a separate mime_guess dependency of our own.

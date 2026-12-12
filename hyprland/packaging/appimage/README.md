@@ -74,8 +74,8 @@ needs EGL. Therefore the AppImage includes Mesa and LLVM for software rendering
 with llvmpipe, sets `LIBGL_ALWAYS_SOFTWARE=1`, and pins
 `__EGL_VENDOR_LIBRARY_FILENAMES` to the bundled Mesa JSON. The Vulkan loader can
 remain as a linked dependency; Vulkan ICDs and manifests are excluded. This
-avoids mixing host GPU drivers with the bundled glibc. The native Arch package
-keeps its normal GTK renderer.
+avoids mixing host GPU drivers with the bundled glibc. The native Arch package's
+user service also selects Cairo for GTK and uses the system EGL libraries.
 
 ## Launch and check
 
@@ -84,14 +84,14 @@ if using the service). A second launch activates the existing GApplication
 instead of testing the new image. Launch from a terminal to retain stderr:
 
 ```sh
-./hyprland/packaging/appimage/out/ee2-hyprland-0.1.0-x86_64.AppImage
+./hyprland/packaging/appimage/out/ee2-hyprland-0.1.1-x86_64.AppImage
 ```
 
 For systems without working FUSE, use extraction mode (startup and library
 mappings verified locally):
 
 ```sh
-APPIMAGE_EXTRACT_AND_RUN=1 ./hyprland/packaging/appimage/out/ee2-hyprland-0.1.0-x86_64.AppImage
+APPIMAGE_EXTRACT_AND_RUN=1 ./hyprland/packaging/appimage/out/ee2-hyprland-0.1.1-x86_64.AppImage
 ```
 
 After the renderer loads, check the **actual application PID**, not the AppImage

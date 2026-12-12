@@ -40,8 +40,7 @@ CI skips the two live-Wayland clipboard write tests:
 `clipboard::tests::write_text_round_trips_without_a_wl_copy_subprocess` and
 `clipboard::tests::write_text_restoring_restores_after_the_wait`. Run them in a
 live Hyprland session with `wl-paste` available. CI does not replace an in-game
-WebKit smoke test. If the tray test fails inside a future Arch container due to
-glycin/bwrap, see the commented container security options in the workflow.
+WebKit smoke test.
 
 ## Releases
 
@@ -117,6 +116,8 @@ with `curl` to its local server still need `--noproxy '*'`. Use
 `EE2_GAME_CLASS=<exact-window-class>` to test with another window; it replaces both
 default game classes. For rendering/focus traces use `WAYLAND_DEBUG=1` and consult
 [the technical notes](HYPRLAND-NOTES.md#9-webkitgtk-accelerated-compositing-is-disabled).
+The user service and AppImage both select `GSK_RENDERER=cairo` for GTK. Use the
+same variable when launching the binary directly to reproduce that rendering path.
 
 Settings live in `$HOME/.config/exiled-exchange-2/apt-data/config.json`.
 In the Steam library containing PoE2, the game config is under

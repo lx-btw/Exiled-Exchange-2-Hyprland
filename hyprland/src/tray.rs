@@ -19,20 +19,18 @@ const ICON_PNG: &[u8] = include_bytes!("../../main/build/icons/512x512.png");
 const ICON_NAME: &str = "ee2-hyprland";
 const ICON_SIZES: [i32; 5] = [16, 22, 32, 48, 64];
 
-/// Decodes the embedded PNG with gdk-pixbuf and renders it at each of
+/// Decodes the embedded PNG in-process and renders it at each of
 /// `ICON_SIZES`, in SNI's `IconPixmap` format (ARGB32, network byte order,
 /// i.e. bytes A,R,G,B per pixel).
 fn load_icons() -> Vec<ksni::Icon> {
-    use gtk4::gdk_pixbuf::{InterpType, PixbufLoader};
-    use gtk4::prelude::*;
+    use gtk4::gdk_pixbuf::InterpType;
 
-    let loader = PixbufLoader::new();
-    if let Err(err) = loader.write(ICON_PNG).and_then(|()| loader.close()) {
-        eprintln!("ee2-hyprland: tray: failed to decode icon: {err}");
-        return Vec::new();
-    }
-    let Some(full) = loader.pixbuf() else {
-        return Vec::new();
+    let full = match decode_icon(ICON_PNG) {
+        Ok(full) => full,
+        Err(err) => {
+            eprintln!("ee2-hyprland: tray: failed to decode icon: {err}");
+            return Vec::new();
+        }
     };
     ICON_SIZES
         .iter()
@@ -50,6 +48,49 @@ fn load_icons() -> Vec<ksni::Icon> {
             })
         })
         .collect()
+}
+
+/// gdk-pixbuf's PNG loader can spawn glycin helpers, which are unavailable
+/// with some portable packaging layouts. Only use pixbuf for scaling pixels
+/// already decoded in this process.
+fn decode_icon(bytes: &[u8]) -> Result<gtk4::gdk_pixbuf::Pixbuf, Box<dyn std::error::Error>> {
+    use gtk4::gdk_pixbuf::{Colorspace, Pixbuf};
+
+    let mut decoder = png::Decoder::new(std::io::Cursor::new(bytes));
+    decoder.set_transformations(png::Transformations::normalize_to_color8());
+    let mut reader = decoder.read_info()?;
+    let mut pixels = vec![0; reader.output_buffer_size().ok_or("icon is too large")?];
+    let info = reader.next_frame(&mut pixels)?;
+    pixels.truncate(info.buffer_size());
+    let (pixels, alpha) = match info.color_type {
+        png::ColorType::Rgb => (pixels, false),
+        png::ColorType::Rgba => (pixels, true),
+        png::ColorType::Grayscale => (pixels.into_iter().flat_map(|v| [v, v, v]).collect(), false),
+        png::ColorType::GrayscaleAlpha => (
+            pixels
+                .as_chunks::<2>()
+                .0
+                .iter()
+                .flat_map(|p| [p[0], p[0], p[0], p[1]])
+                .collect(),
+            true,
+        ),
+        png::ColorType::Indexed => return Err("indexed icon was not expanded".into()),
+    };
+    let width = i32::try_from(info.width)?;
+    let height = i32::try_from(info.height)?;
+    let rowstride = width
+        .checked_mul(if alpha { 4 } else { 3 })
+        .ok_or("icon row is too large")?;
+    Ok(Pixbuf::from_bytes(
+        &gtk4::glib::Bytes::from_owned(pixels),
+        Colorspace::Rgb,
+        alpha,
+        8,
+        width,
+        height,
+        rowstride,
+    ))
 }
 
 /// `pixels`: `size` rows of `rowstride` bytes, `channels` (3 = RGB, 4 =
@@ -243,6 +284,50 @@ mod tests {
         for icon in icons {
             assert_eq!(icon.data.len() as i32, icon.width * icon.height * 4);
             assert!(icon.data.chunks(4).any(|p| p[0] != 0));
+            assert!(icon.data.chunks(4).any(|p| p[1] != p[2] || p[2] != p[3]));
+        }
+    }
+
+    #[test]
+    fn invalid_icon_is_rejected() {
+        assert!(decode_icon(&[]).is_err());
+        assert!(decode_icon(&ICON_PNG[..ICON_PNG.len() / 2]).is_err());
+    }
+
+    #[test]
+    fn png_color_types_decode_to_rgb_or_rgba() {
+        for (color, input, expected) in [
+            (png::ColorType::Rgb, vec![10, 20, 30], vec![10, 20, 30]),
+            (
+                png::ColorType::Rgba,
+                vec![10, 20, 30, 40],
+                vec![10, 20, 30, 40],
+            ),
+            (png::ColorType::Grayscale, vec![10], vec![10, 10, 10]),
+            (
+                png::ColorType::GrayscaleAlpha,
+                vec![10, 40],
+                vec![10, 10, 10, 40],
+            ),
+            (png::ColorType::Indexed, vec![0], vec![10, 20, 30, 40]),
+        ] {
+            let mut encoded = Vec::new();
+            {
+                let mut encoder = png::Encoder::new(&mut encoded, 1, 1);
+                encoder.set_color(color);
+                encoder.set_depth(png::BitDepth::Eight);
+                if color == png::ColorType::Indexed {
+                    encoder.set_palette(vec![10, 20, 30]);
+                    encoder.set_trns(vec![40]);
+                }
+                encoder
+                    .write_header()
+                    .unwrap()
+                    .write_image_data(&input)
+                    .unwrap();
+            }
+            let decoded = decode_icon(&encoded).unwrap();
+            assert_eq!(decoded.read_pixel_bytes().as_ref(), expected, "{color:?}");
         }
     }
 }

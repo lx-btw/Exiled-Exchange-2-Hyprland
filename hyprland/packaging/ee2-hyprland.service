@@ -9,6 +9,9 @@ ExecStart=/usr/bin/ee2-hyprland
 Restart=on-failure
 RestartSec=2
 
+# Cairo avoids overlay flicker observed with GTK's default renderer.
+Environment=GSK_RENDERER=cairo
+
 # The WebView loads the renderer from our own loopback server (server.rs
 # binds 127.0.0.1:0). If this user session ever has http_proxy/https_proxy set
 # (some setups export it globally), WebKit's network stack routes those

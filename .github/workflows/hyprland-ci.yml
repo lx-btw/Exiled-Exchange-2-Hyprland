@@ -29,8 +29,6 @@ jobs:
     runs-on: ubuntu-24.04
     container:
       image: archlinux:base-devel
-      # If the tray test fails on glycin/bwrap inside the container:
-      # options: --security-opt seccomp=unconfined --security-opt apparmor=unconfined
     timeout-minutes: 60
     env:
       CARGO_HOME: /cargo-home       # shared by the root steps and the makepkg user
