@@ -84,14 +84,14 @@ if using the service). A second launch activates the existing GApplication
 instead of testing the new image. Launch from a terminal to retain stderr:
 
 ```sh
-./hyprland/packaging/appimage/out/ee2-hyprland-0.1.2-x86_64.AppImage
+./hyprland/packaging/appimage/out/ee2-hyprland-0.1.3-x86_64.AppImage
 ```
 
 For systems without working FUSE, use extraction mode (startup and library
 mappings verified locally):
 
 ```sh
-APPIMAGE_EXTRACT_AND_RUN=1 ./hyprland/packaging/appimage/out/ee2-hyprland-0.1.2-x86_64.AppImage
+APPIMAGE_EXTRACT_AND_RUN=1 ./hyprland/packaging/appimage/out/ee2-hyprland-0.1.3-x86_64.AppImage
 ```
 
 After the renderer loads, check the **actual application PID**, not the AppImage

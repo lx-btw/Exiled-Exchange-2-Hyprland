@@ -6,7 +6,7 @@
 # relocated or published standalone. CI (.github/workflows/hyprland-ci.yml)
 # runs it the same way to produce the release package.
 pkgname=ee2-hyprland
-pkgver=0.1.2
+pkgver=0.1.3
 pkgrel=1
 pkgdesc="Hyprland-native price-check overlay for Path of Exile 2 (Exiled Exchange 2 fork)"
 arch=('x86_64')
